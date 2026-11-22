@@ -7,7 +7,7 @@ export function About() {
       <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
         <div data-reveal className="overflow-hidden border border-ink/10 bg-white p-4">
           <Image
-            src="/images/about/workbench.svg"
+            src="/images/about/workbench.png"
             alt="Illustration d'un espace de travail de reparation"
             width={900}
             height={720}
