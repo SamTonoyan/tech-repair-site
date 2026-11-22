@@ -10,7 +10,7 @@ export const siteConfig = {
   email: "contact@byttec.fr",
   emailHref: "mailto:contact@example.fr",
   address: "4 Rue de Victor Hugo, 31250 Revel",
-  mapsHref: "https://www.google.com/maps/place/Revel/@43.4678912,1.9974716,13z/data=!3m1!4b1!4m6!3m5!1s0x12ae42a2496cd347:0xee74693e5c3e68a2!8m2!3d43.458611!4d2.004573!16zL20vMGNzc2x3?entry=ttu&g_ep=EgoyMDI2MDgwNS4xIKXMDSoASAFQAw%3D%3D",
+  mapsHref: "https://www.google.com/maps/place/4+Rue+Victor+Hugo,+31250+Revel/@43.4592099,2.0018859,17z/data=!3m1!4b1!4m6!3m5!1s0x12ae42a3a6f4be11:0xbac20a43e6855f62!8m2!3d43.459206!4d2.0044608!16s%2Fg%2F11b8zdfz1h?entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
   city: "Revel",
   ctaPrimary: "Voir nos services",
   ctaSecondary: "Nous contacter",
