@@ -1,5 +1,1 @@
-export const socials = [
-  { name: "Facebook", href: "#" },
-  { name: "Instagram", href: "#" },
-  { name: "LinkedIn", href: "#" },
-];
+export const socialLinks: Array<{ label: string; href: string; visible: boolean }> = [];
