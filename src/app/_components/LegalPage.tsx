@@ -1,46 +1,31 @@
-import { socialLinks } from "@/data/socials";
-import { navItems, siteConfig } from "@/data/site";
+import type { ReactNode } from "react";
+import Link from "next/link";
 
-export function Footer() {
-  const visibleSocials = socialLinks.filter((item) => item.visible);
+const shell = "min-h-screen bg-[#101717] px-5 py-14 text-white md:px-8 md:py-20";
+const panel = "rounded-2xl border border-white/10 bg-[#151d1d] p-6 md:p-8";
 
+export function LegalPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   return (
-    <footer className="bg-ink px-5 pb-8 text-white sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl border-t border-white/12 pt-8">
-        <div className="grid gap-8 md:grid-cols-[1fr_auto]">
-          <div>
-            <p className="font-semibold">{siteConfig.name}</p>
-            <p className="mt-2 max-w-md text-sm leading-6 text-white/52">
-              {siteConfig.description}
-            </p>
-          </div>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div>
-              <p className="text-sm font-semibold text-white/72">Navigation</p>
-              <div className="mt-3 grid gap-2">
-                {navItems.map((item) => (
-                  <a key={item.href} href={item.href} className="text-sm text-white/52 hover:text-mint">
-                    {item.label}
-                  </a>
-                ))}
-              </div>
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-white/72">Social</p>
-              <div className="mt-3 grid gap-2">
-                {visibleSocials.map((item) => (
-                  <a key={item.label} href={item.href} className="text-sm text-white/52 hover:text-mint">
-                    {item.label}
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-        <p className="mt-10 text-xs text-white/38">
-          Placeholder website. Remplacez les informations avant publication.
-        </p>
+    <main className={shell}>
+      <div className="mx-auto max-w-4xl">
+        <Link href="/" className="text-sm text-[#48d6b5] hover:underline">← Retour à l'accueil</Link>
+        <header className="mb-12 mt-10 border-b border-white/10 pb-8">
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.3em] text-[#48d6b5]">BYTTEC · INFORMATIONS</p>
+          <h1 className="text-4xl font-black md:text-5xl">{title}</h1>
+          <p className="mt-4 max-w-2xl leading-7 text-gray-400">{intro}</p>
+        </header>
+        <div className="space-y-6">{children}</div>
+        <footer className="mt-12 border-t border-white/10 pt-6 text-sm text-gray-500">
+          © {new Date().getFullYear()} BYTTEC · 4 Rue Victor Hugo, 31250 Revel
+        </footer>
       </div>
-    </footer>
+    </main>
   );
+}
+
+export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
+  return <section className={panel}>
+    <h2 className="mb-4 text-xl font-bold text-[#48d6b5]">{title}</h2>
+    <div className="space-y-3 leading-7 text-gray-300">{children}</div>
+  </section>;
 }
