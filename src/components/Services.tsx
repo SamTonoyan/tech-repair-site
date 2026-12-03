@@ -1,23 +1,15 @@
-import { services } from "@/data/services";
-import { SectionHeading } from "./SectionHeading";
-import { ServiceCard } from "./ServiceCard";
+import ServiceCard from "./ServiceCard";
+import { services } from "../data/services";
 
-export function Services() {
-  const visibleServices = services.filter((service) => service.visible);
-
+export default function Services(){
   return (
-    <section id="services" className="bg-cream px-5 py-24 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        <SectionHeading
-          eyebrow="Services"
-          title="Des reparations et reglages expliques clairement."
-          description="Chaque intervention commence par une verification simple. Vous savez ce que nous faisons, pourquoi nous le faisons et combien cela peut couter."
-        />
-        <div className="mt-14 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {visibleServices.map((service) => (
-            <ServiceCard key={service.id} service={service} />
-          ))}
-        </div>
+    <section id="services" className="mx-auto max-w-6xl px-6 py-20">
+      <h2 className="text-2xl font-bold">Nos services</h2>
+      <p className="mt-2 text-zinc-600">Des solutions adaptées pour tous types d&apos;appareils.</p>
+      <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {services.filter(s=>s.visible !== false).map(s => (
+          <ServiceCard key={s.title} title={s.title} description={s.description} price={s.price} />
+        ))}
       </div>
     </section>
   );

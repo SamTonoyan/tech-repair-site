@@ -1,31 +1,17 @@
-import { pricing } from "@/data/pricing";
-import { SectionHeading } from "./SectionHeading";
+import { services } from "../data/services";
 
-export function Pricing() {
-  const visiblePrices = pricing.filter((item) => item.visible);
-
+export default function Pricing(){
+  const priceItems = services.filter(s=>s.visible !== false).map(s=>({title:s.title, price:s.price}));
   return (
-    <section id="tarifs" className="bg-white px-5 py-24 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        <SectionHeading
-          eyebrow="Tarifs"
-          title="Des prix indicatifs pour vous aider a decider."
-          description="Les prix exacts dependent parfois de l'etat de l'appareil et des pieces necessaires. Nous confirmons toujours avant intervention."
-        />
-        <div data-reveal className="mt-12 overflow-hidden border border-ink/10">
-          {visiblePrices.map((item) => (
-            <div
-              key={item.id}
-              className="grid gap-3 border-b border-ink/10 p-5 last:border-b-0 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6"
-            >
-              <div>
-                <h3 className="text-lg font-semibold text-ink">{item.label}</h3>
-                <p className="mt-1 text-sm leading-6 text-ink/58">{item.description}</p>
-              </div>
-              <p className="text-xl font-semibold text-ink sm:text-right">{item.price}</p>
-            </div>
-          ))}
-        </div>
+    <section id="pricing" className="mx-auto max-w-6xl px-6 py-12 bg-white">
+      <h2 className="text-2xl font-bold">Tarifs</h2>
+      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {priceItems.map(item=> (
+          <div key={item.title} className="flex items-center justify-between border rounded p-4">
+            <div className="text-sm">{item.title}</div>
+            <div className="text-sm font-medium">{item.price}</div>
+          </div>
+        ))}
       </div>
     </section>
   );

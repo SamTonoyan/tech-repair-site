@@ -1,0 +1,158 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
+
+import { useEffect, useRef } from "react";
+import Image from "next/image";
+
+// Premium ScrollStory
+// - 3 staged narrative: PROBLÈME -> DIAGNOSTIC -> RÉPARATION
+// - Pin + scrubbed timeline
+// - Scanning line, indicators, glow
+// - Reduced-motion and mobile fallbacks
+
+export default function ScrollStory() {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let ctx: any;
+    let gsap: any;
+    if (typeof window === "undefined") return;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Mobile threshold
+    const isMobile = window.innerWidth < 768;
+
+    if (prefersReduced) return; // keep static for reduced motion
+
+    (async () => {
+      const mod = await import("gsap");
+      gsap = mod.gsap || mod.default || mod;
+      try {
+        const stMod = await import("gsap/ScrollTrigger");
+        const ScrollTrigger = stMod.ScrollTrigger || stMod.default || stMod;
+        if (ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+      } catch {
+        // ignore if ScrollTrigger not available
+      }
+
+      if (!gsap || !containerRef.current) return;
+
+      const el = containerRef.current;
+
+      // quick debug: expose gsap on window for inspection
+      try {
+        (window as any).__GSAP__ = gsap;
+      } catch {}
+
+      ctx = gsap.context(() => {
+        // Elements
+        const stage = el.querySelector<HTMLDivElement>(".story-stage");
+        const device = el.querySelector<HTMLDivElement>(".device");
+        const scan = el.querySelector<HTMLDivElement>(".scan-line");
+        const indicators = el.querySelectorAll<HTMLDivElement>(".indicator");
+        const labelProblem = el.querySelector<HTMLDivElement>(".label-problem");
+        const labelDiag = el.querySelector<HTMLDivElement>(".label-diagnostic");
+        const labelFix = el.querySelector<HTMLDivElement>(".label-fix");
+        const glow = el.querySelector<HTMLDivElement>(".device-glow");
+        const progressBar = el.querySelector<HTMLDivElement>(".progress-bar");
+
+        if (!stage || !device) return;
+
+        const totalScroll = isMobile ? "+=1000" : "+=2200";
+        const scrubValue = isMobile ? 0.6 : 1.2;
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: el,
+            start: "top top",
+            end: totalScroll,
+            scrub: scrubValue,
+            pin: true,
+            anticipatePin: 1,
+            onUpdate(self: any) {
+              if (progressBar) {
+                gsap.set(progressBar, { scaleX: self.progress });
+              }
+            },
+          },
+        });
+
+        // Stage 0: Entrance (PROBLÈME)
+        tl.fromTo(
+          device,
+          { scale: 0.6, x: isMobile ? 0 : -60, y: 80, rotationX: 12, rotationY: -8, opacity: 0 },
+          { scale: 0.95, x: isMobile ? 0 : 0, y: 0, rotationX: 6, rotationY: 0, opacity: 1, duration: 1.2, ease: "power3.out" },
+          0
+        )
+          .to(labelProblem, { opacity: 1, y: 0, duration: 0.6 }, "<0.1")
+
+          // Move to DIAGNOSTIC
+          .to(device, { scale: 1.05, x: isMobile ? 0 : 60, y: -30, rotationX: 4, rotationY: 8, duration: 1.2, ease: "power1.inOut" }, ">+=0.4")
+          .to(labelProblem, { opacity: 0, y: -20, duration: 0.4 }, "<")
+          .to(labelDiag, { opacity: 1, y: 0, duration: 0.6 }, "<0.1")
+
+          // Diagnostic effects: scan line and indicators pulse
+          .fromTo(scan, { y: -200, opacity: 0 }, { y: 200, opacity: 1, duration: 0.9, repeat: 3, yoyo: true, ease: "sine.inOut" }, ">+=0.2")
+          .to(indicators, { opacity: 1, y: 0, stagger: 0.12, duration: 0.6 }, "<")
+          .to(glow, { opacity: 0.9, scale: 1.02, filter: "blur(6px)", duration: 0.9 }, "<")
+
+          // Transition to REPAIR (RÉPARATION)
+          .to(device, { scale: 1.12, x: 0, y: -10, rotationX: 0, rotationY: 0, duration: 1.2, ease: "power2.out" }, ">+=0.6")
+          .to(labelDiag, { opacity: 0, y: -20, duration: 0.4 }, "<")
+          .to(labelFix, { opacity: 1, y: 0, duration: 0.6 }, "<0.1")
+
+          // Final clean state: subtle pop and glow off
+          .to(device, { scale: 1, rotation: 0, y: 0, duration: 0.9, ease: "power3.out" }, ">+=0.4")
+          .to(glow, { opacity: 0.18, filter: "blur(2px)", duration: 0.9 }, "<0.2")
+          .to(indicators, { opacity: 0, y: 8, stagger: 0.08, duration: 0.4 }, "<0.2");
+
+        // Small camera parallax for the background stage
+        gsap.to(stage, { scale: 1.01, duration: totalScroll.includes("2200") ? 3 : 1.6, ease: "none" });
+      }, el);
+    })();
+
+    return () => {
+      try {
+        if (ctx) ctx.revert();
+      } catch {
+        // ignore
+      }
+    };
+  }, []);
+
+  return (
+    <section className="mx-auto max-w-6xl px-6 py-24">
+      <div ref={containerRef} className="relative h-[720px] overflow-hidden bg-white rounded-3xl shadow-2xl">
+        <div className="story-stage absolute inset-0 flex items-center justify-center">
+          {/* Device and effects container */}
+          <div className="relative w-full flex items-center justify-center">
+            <div className="device-wrap relative">
+              <div className="device-glow absolute inset-0 rounded-2xl bg-gradient-to-b from-transparent to-black opacity-0 pointer-events-none"></div>
+              <div className="device w-80 h-80 md:w-[420px] md:h-[420px] transform will-change-transform">
+                <Image src="/images/devices/device.svg" alt="device" width={420} height={420} />
+              </div>
+
+              {/* scanning line */}
+              <div className="scan-line pointer-events-none absolute w-[60%] h-0.5 bg-gradient-to-r from-transparent via-white/60 to-transparent opacity-0 rounded left-1/2 -translate-x-1/2" />
+
+              {/* small indicators */}
+              <div className="indicators absolute right-10 top-8 flex flex-col gap-2">
+                <div className="indicator w-28 h-6 bg-black/6 rounded opacity-0 translate-y-2"></div>
+                <div className="indicator w-20 h-5 bg-black/6 rounded opacity-0 translate-y-2"></div>
+                <div className="indicator w-24 h-5 bg-black/6 rounded opacity-0 translate-y-2"></div>
+              </div>
+            </div>
+          </div>
+
+          {/* Labels */}
+          <div className="absolute bottom-12 left-12 text-left">
+            <div className="label-problem text-2xl font-semibold opacity-0 translate-y-6">PROBLÈME</div>
+            <div className="label-diagnostic text-2xl font-semibold opacity-0 translate-y-6">DIAGNOSTIC</div>
+            <div className="label-fix text-2xl font-semibold opacity-0 translate-y-6">RÉPARATION</div>
+            <div className="mt-2 text-sm text-zinc-600 max-w-xl">Ordinateur lent, téléphone cassé ou imprimante qui ne fonctionne plus — on prend en charge la réparation de A à Z.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
